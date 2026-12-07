@@ -173,7 +173,7 @@ body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-in
 .prompt::before { content: ""; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 2px; background: var(--accent); }
 .prompt-head { display: flex; align-items: center; gap: 16px; padding: 12px 12px 12px 26px; border-bottom: 1px solid var(--line); font-size: var(--fs-small); color: var(--text-3); }
 .prompt-n { color: var(--text-2); }
-.prompt-tool { padding: 3px 9px; border: 1px solid var(--line-strong); color: var(--text-2); font-size: var(--fs-meta); }
+.prompt-tool { white-space: nowrap; padding: 3px 9px; border: 1px solid var(--line-strong); color: var(--text-2); font-size: var(--fs-meta); }
 .prompt-meta { margin-left: auto; font-size: var(--fs-meta); }
 .copy { font: inherit; font-size: var(--fs-small); color: var(--text); background: var(--bg-card); border: 1px solid var(--line-strong); padding: 8px 16px; cursor: pointer;
   transition: background .2s, color .2s, border-color .2s; }
@@ -220,14 +220,14 @@ body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-in
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } .cover-media img { animation: none; } }
 
 @media (max-width: 960px) {
-  .feature, .feature.flip { grid-template-columns: 1fr; }
+  .feature, .feature.flip { grid-template-columns: minmax(0, 1fr); }
   .feature.flip .feature-media { order: 0; }
   .feature-media { min-height: 0; aspect-ratio: 16 / 10; }
   .feature-text { padding: 32px 28px 30px; }
-  .cols { grid-template-columns: 1fr; gap: 48px; }
+  .cols { grid-template-columns: minmax(0, 1fr); gap: 48px; }
 }
 @media (max-width: 720px) {
-  :root { --fs-d3: 24px; --fs-read: 19px; --fs-lead: 18px; }
+  :root { --fs-d1: clamp(40px, 14vw, 56px); --fs-d3: 24px; --fs-read: 19px; --fs-lead: 18px; }
   .wrap, .top-in, .foot-in, .cover-text { padding-left: 20px; padding-right: 20px; }
   .top nav a:last-child { display: none; }
   .hero { padding: 64px 0 64px; }
@@ -238,6 +238,12 @@ body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-in
   .grid { grid-template-columns: 1fr; }
   .cover { min-height: 88vh; }
   .cover-text { padding-bottom: 40px; }
+  .cover::after { background: linear-gradient(180deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,.5) 25%, rgba(0,0,0,.7) 55%, rgba(0,0,0,.95) 100%); }
+  .cover-text { text-shadow: 0 1px 18px rgba(0,0,0,.45); }
+  .cover .eyebrow { color: rgba(255,255,255,.85); }
+  .feature-foot { flex-direction: column; align-items: flex-start; gap: 20px; }
+  .prompt-head { flex-wrap: wrap; row-gap: 8px; }
+  .copy { flex: 1 0 100%; padding: 11px 16px; }
   .btn { flex: 1 1 100%; justify-content: space-between; }
   .prompt-head { padding-left: 18px; }
   .prompt-meta { display: none; }

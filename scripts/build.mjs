@@ -235,7 +235,7 @@ writeFileSync(join(dist, 'index.html'), page(`${SITE} — промты и исх
 <main class="wrap">
   <section class="hero">
     <div class="eyebrow"><i></i>Открытая мастерская</div>
-    <h1 class="t-d1">Промты, из которых<br><em>получаются проекты</em></h1>
+    <h1 class="t-d1">Промты, из которых <br><em>получаются проекты</em></h1>
     <p class="lead">Готовые работы, сделанные с Claude. У каждой — промт, живое демо и исходники одним архивом. Бесплатно и без регистрации.</p>
   </section>
   <section id="how" class="how">
