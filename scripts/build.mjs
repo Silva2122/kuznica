@@ -15,12 +15,28 @@ const dist = join(root, opt('out', 'dist'))
 const SITE = 'Кузница'
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-// Промт — простой markdown: «### » — раздел, строки с «- » — список, остальное — абзацы.
-const paras = (s) => s.trim().split(/\n\s*\n/).map((b) => {
-  b = b.trim()
-  if (b.startsWith('### ')) return `<h4>${esc(b.slice(4))}</h4>`
-  if (/^- /.test(b)) return `<ul>${b.split('\n').map((l) => `<li>${esc(l.replace(/^- /, ''))}</li>`).join('')}</ul>`
-  return `<p>${esc(b).replace(/\n/g, '<br>')}</p>`
+// Промт — простой markdown: «### » — раздел, «- » и «1. » — списки, ``` — код, `код` и **жирный** внутри строк.
+const inline = (t) => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+const paras = (s) => s.trim().split(/(^```[\s\S]*?^```)/m).map((part) => {
+  if (part.startsWith('```')) return `<pre><code>${esc(part.replace(/^```\w*\n?/, '').replace(/\n?```$/, ''))}</code></pre>`
+  return part.trim().split(/\n\s*\n/).filter(Boolean).map((b) => {
+    b = b.trim()
+    if (b.startsWith('### ')) return `<h4>${inline(b.slice(4))}</h4>`
+    // Абзац с подписью и списком под ней («Требования:\n- …») — подпись отдельно, список отдельно
+    const lines = b.split('\n')
+    const at = lines.findIndex((l) => /^(- |\d+\. )/.test(l))
+    if (at < 0) return `<p>${lines.map(inline).join('<br>')}</p>`
+    const head = at > 0 ? `<p>${lines.slice(0, at).map(inline).join('<br>')}</p>` : ''
+    const ol = /^\d+\. /.test(lines[at])
+    const items = []
+    for (const l of lines.slice(at)) {
+      if (/^(- |\d+\. )/.test(l)) items.push(l.replace(/^(- |\d+\. )/, ''))
+      else items[items.length - 1] += ' ' + l.trim()
+    }
+    // Короткие пункты (палитра, коллекции) — в две колонки, длинные — в одну
+    const cls = !ol && items.every((i) => i.length < 60) ? ' class="cols2"' : ''
+    return head + `<${ol ? 'ol' : 'ul'}${cls}>${items.map((i) => `<li>${inline(i)}</li>`).join('')}</${ol ? 'ol' : 'ul'}>`
+  }).join('')
 }).join('')
 const mb = (n) => (n / 1048576).toLocaleString('ru-RU', { maximumFractionDigits: n < 10485760 ? 1 : 0 }) + ' МБ'
 const ruDate = (d) => new Date(d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).replace(' г.', '')
@@ -45,6 +61,8 @@ function buildZip(slug, src) {
 }
 
 function buildDemo(slug, demo) {
+  // Статический сайт без сборки — берём папку как есть (пути в нём относительные)
+  if (demo.dir) return demo.dir
   const base = `${BASE}demo/${slug}/`
   const out = join(cache, 'demo', BASE === '/' ? slug : `${slug}@${BASE.replace(/\//g, '')}`)
   if (!existsSync(out) || args.has('--demo')) {
@@ -187,23 +205,22 @@ for (const [i, p] of projects.entries()) {
 
 const excerpt = (p) => {
   // Первый обычный абзац, без заголовков и списков
-  const t = p.prompts[0].body.split(/\n\s*\n/).find((b) => !/^(### |- )/.test(b.trim())).replace(/\s+/g, ' ').trim()
+  const t = p.prompts[0].body.split(/\n\s*\n/).find((b) => !/^(### |- )/.test(b.trim())).replace(/[`*]/g, '').replace(/\s+/g, ' ').trim()
   return t.length > 190 ? t.slice(0, t.lastIndexOf(' ', 190)) + '…' : t
 }
 const tags = (p) => (p.tags || []).map((t) => `<span>${esc(t)}</span>`).join('')
-const [first, ...rest] = projects
-const feature = first ? `
-  <a class="feature" href="/p/${first.slug}/">
+const feature = (first, k) => `
+  <a class="feature${k % 2 ? ' flip' : ''}" href="/p/${first.slug}/">
     <div class="feature-media"><img src="/p/${first.slug}/${esc(first.poster)}" alt=""></div>
     <div class="feature-text">
-      <div class="eyebrow">№ ${num(first.n - 1)} · Новое</div>
+      <div class="eyebrow">№ ${num(first.n - 1)} · ${k ? ruDate(first.date) : 'Новое'}</div>
       <h3 class="t-d2">${esc(first.title)}</h3>
       <p class="feature-sub">${esc(first.subtitle)}</p>
       <blockquote>«${esc(excerpt(first))}»</blockquote>
       <div class="feature-foot"><div class="tags">${tags(first)}</div><span class="more">Смотреть проект →</span></div>
     </div>
-  </a>` : ''
-const cards = rest.map((p) => `
+  </a>`
+const cards = [].map((p) => `
   <a class="card" href="/p/${p.slug}/">
     <div class="thumb"><img src="/p/${p.slug}/${esc(p.poster)}" alt="" loading="lazy"></div>
     <div class="card-text">
@@ -228,8 +245,7 @@ writeFileSync(join(dist, 'index.html'), page(`${SITE} — промты и исх
   </section>
   <section id="projects" class="projects">
     <div class="section-head"><h2 class="t-d2">Проекты</h2><span>${projects.length}</span></div>
-    ${feature}
-    ${cards ? `<div class="grid">${cards}</div>` : ''}
+    <div class="features">${projects.map(feature).join('')}</div>
   </section>
 </main>`, 'Промты и исходники проектов, сделанных с Claude', 'is-home'))
 
