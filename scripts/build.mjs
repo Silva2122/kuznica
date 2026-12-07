@@ -61,6 +61,11 @@ function buildDemo(slug, demo) {
 }
 
 const words = (s) => s.split(/\s+/).filter(Boolean).length
+const plural = (n, one, few, many) => {
+  const d = n % 10, h = n % 100
+  return `${n.toLocaleString('ru-RU')} ${d === 1 && h !== 11 ? one : d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many}`
+}
+const wordsLabel = (n) => plural(n, 'слово', 'слова', 'слов')
 const num = (i) => String(i + 1).padStart(2, '0')
 
 const page = (title, body, desc = '', cls = '') => `<!doctype html>
@@ -127,7 +132,7 @@ for (const [i, p] of projects.entries()) {
       <div class="prompt-head">
         <span class="prompt-n">${p.prompts.length > 1 ? num(j) + ' · ' : ''}${esc(pr.title)}</span>
         <span class="prompt-tool">${esc(pr.tool)}</span>
-        <span class="prompt-meta">${words(pr.body).toLocaleString('ru-RU')} слов</span>
+        <span class="prompt-meta">${wordsLabel(words(pr.body))}</span>
         <button class="copy" type="button">Скопировать</button>
       </div>
       <div class="prompt-body${words(pr.body) > 350 ? ' long' : ''}">${paras(pr.body)}</div>
@@ -153,7 +158,7 @@ for (const [i, p] of projects.entries()) {
       <h2 class="t-d2">${p.prompts.length > 1 ? `${p.prompts.length} шага до проекта` : `Вставь это в ${esc(p.prompts[0].tool)}`}</h2>
       <p class="hint">${p.prompts.length > 1
         ? p.prompts.map((pr, j) => `${j ? 'потом' : 'Сначала'} ${esc(pr.title.toLowerCase())} — в ${esc(pr.tool)}`).join(', ') + '.'
-        : `В пустой папке. ${total} слов — и проект соберётся с нуля.`}</p>
+        : `В пустой папке. ${wordsLabel(total)} — и проект соберётся с нуля.`}</p>
       ${prompts}
     </div>
     <aside class="facts">
