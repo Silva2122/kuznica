@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Арена 2000 — демо только на компьютере</title>
+<script src="/kuznica/desktop-check.js"></script>
+<script>if (isDesktop()) location.replace('app.html' + location.search + location.hash)</script>
+<link rel="icon" href="/kuznica/logo.svg">
+<style>
+@font-face { font-family: Forum; font-display: swap; src: url(/kuznica/fonts/forum-cyrillic-400-normal.woff2) format('woff2'); unicode-range: U+0400-045F, U+2116; }
+@font-face { font-family: Forum; font-display: swap; src: url(/kuznica/fonts/forum-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; color: #fff; background: #000;
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+.bg { position: fixed; inset: 0; background: url(/kuznica/p/arena-2000/poster.jpg) center / cover; }
+.bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.35) 30%, rgba(0,0,0,.9) 75%); }
+main { position: relative; margin-top: auto; padding: 0 24px 40px; max-width: 560px; }
+.eyebrow { display: flex; align-items: center; gap: 10px; font-size: 13px; color: rgba(255,255,255,.7); }
+.eyebrow i { width: 6px; height: 6px; background: #5b63ff; box-shadow: 0 0 0 4px rgba(91,99,255,.25); }
+h1 { font: 400 40px/1 Forum, Georgia, serif; margin: 18px 0 0; }
+p { color: rgba(255,255,255,.78); margin: 16px 0 0; font-size: 18px; line-height: 1.55; }
+.actions { display: flex; flex-direction: column; gap: 10px; margin-top: 32px; }
+button, a.btn { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 22px; font: inherit; font-size: 14px;
+  border: 1px solid transparent; cursor: pointer; text-decoration: none; }
+button { background: #5b63ff; color: #fff; }
+a.btn { border-color: rgba(255,255,255,.35); color: #fff; background: rgba(255,255,255,.06); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<main>
+  <div class="eyebrow"><i></i>Арена 2000 · демо</div>
+  <h1>Демо открывается только на компьютере</h1>
+  <p>Это живая 3D-сцена на тысячи кресел — ей нужны большой экран и мышь. Открой эту ссылку на ПК или Mac.</p>
+  <div class="actions">
+    <button type="button" id="copy"><span>Скопировать ссылку</span><span>↗</span></button>
+    <a class="btn" href="/kuznica/p/arena-2000/"><span>Промты и исходники</span><span>→</span></a>
+  </div>
+</main>
+<script>
+document.getElementById('copy').onclick = function () {
+  var b = this, url = location.href.split('#')[0]
+  var done = function () { b.firstChild.textContent = 'Ссылка скопирована' }
+  if (navigator.share) return navigator.share({ title: document.title, url: url }).catch(function () {})
+  navigator.clipboard.writeText(url).then(done, done)
+}
+</script>
+</body>
+</html>
