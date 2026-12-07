@@ -95,6 +95,7 @@ ${body}
     <span>Всё бесплатно · ${new Date().getFullYear()}</span>
   </div>
 </footer>
+<script src="/desktop-check.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>
@@ -119,10 +120,18 @@ for (const [i, p] of projects.entries()) {
     cpSync(z, join(out, `${p.slug}.zip`))
     p.zipSize = mb(statSync(z).size)
   }
-  if (p.demo) cpSync(buildDemo(p.slug, p.demo), join(dist, 'demo', p.slug), { recursive: true })
+  if (p.demo) {
+    // Само демо — app.html; index.html — заглушка, которая пускает дальше только компьютеры.
+    const d = join(dist, 'demo', p.slug)
+    cpSync(buildDemo(p.slug, p.demo), d, { recursive: true })
+    const app = readFileSync(join(d, 'index.html'), 'utf8')
+    writeFileSync(join(d, 'app.html'), app.replace('<head>', `<head>\n<script src="/desktop-check.js"></script>\n<script>if (!isDesktop()) location.replace('./' + location.search)</script>`))
+    writeFileSync(join(d, 'index.html'), readFileSync(join(root, 'scripts/gate.html'), 'utf8')
+      .replaceAll('{{title}}', esc(p.title)).replaceAll('{{slug}}', p.slug).replaceAll('{{poster}}', `/p/${p.slug}/${p.poster}`))
+  }
 
   const zip = p.source ? `<a class="btn primary" href="/p/${p.slug}/${p.slug}.zip" download><span class="btn-t">Скачать исходники</span><span class="btn-s">zip · ${p.zipSize}</span></a>` : ''
-  const demo = p.demo ? `<a class="btn ghost" href="/demo/${p.slug}/" target="_blank" rel="noopener"><span class="btn-t">Открыть демо</span><span class="btn-s">↗</span></a>` : ''
+  const demo = p.demo ? `<a class="btn ghost demo-btn" href="/demo/${p.slug}/" target="_blank" rel="noopener"><span class="btn-t">Открыть демо</span><span class="btn-s">↗</span></a>` : ''
   const media = p.video
     ? `<video src="${esc(p.video)}" poster="${esc(p.poster)}" autoplay muted loop playsinline></video>`
     : `<img src="${esc(p.poster)}" alt="${esc(p.title)}">`

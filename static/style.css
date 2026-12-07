@@ -234,3 +234,5 @@ body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-in
   .project { padding-top: 72px; }
   .foot-in { grid-template-columns: 1fr; }
 }
+
+.btn.ghost.off { color: rgba(255,255,255,.6); border-style: dashed; background: none; }

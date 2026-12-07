@@ -38,3 +38,10 @@ document.querySelectorAll('.expand').forEach((btn) => {
     if (!open) body.closest('.prompt').scrollIntoView({ block: 'start' })
   })
 })
+
+// На телефоне и планшете демо не открывается — честно говорим об этом прямо на кнопке.
+if (!isDesktop()) document.querySelectorAll('.demo-btn').forEach((a) => {
+  a.querySelector('.btn-t').textContent = 'Демо — только на компьютере'
+  a.querySelector('.btn-s').textContent = ''
+  a.classList.add('off')
+})
