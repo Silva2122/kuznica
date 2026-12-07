@@ -15,3 +15,17 @@ document.querySelectorAll('.prompt .copy').forEach((btn) => {
     setTimeout(() => { btn.textContent = 'Скопировать'; btn.classList.remove('done') }, 1800)
   })
 })
+
+const header = document.querySelector('.top')
+const onScroll = () => header.classList.toggle('scrolled', scrollY > 24)
+addEventListener('scroll', onScroll, { passive: true })
+onScroll()
+
+const io = new IntersectionObserver((es) => es.forEach((e) => {
+  if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) }
+}), { rootMargin: '0px 0px -8% 0px' })
+document.querySelectorAll('.how > div, .feature, .card, .prompt, .facts, .shots figure').forEach((el, i) => {
+  el.classList.add('reveal')
+  el.style.transitionDelay = `${(i % 3) * 80}ms`
+  io.observe(el)
+})

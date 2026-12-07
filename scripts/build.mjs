@@ -52,7 +52,10 @@ function buildDemo(slug, demo) {
   return out
 }
 
-const page = (title, body, desc = '') => `<!doctype html>
+const words = (s) => s.split(/\s+/).filter(Boolean).length
+const num = (i) => String(i + 1).padStart(2, '0')
+
+const page = (title, body, desc = '', cls = '') => `<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
@@ -60,15 +63,25 @@ const page = (title, body, desc = '') => `<!doctype html>
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="icon" href="/logo.svg">
+<link rel="preload" href="/fonts/forum-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body class="${cls}">
+<div class="glow" aria-hidden="true"></div>
 <header class="top">
-  <a class="brand" href="/"><picture><source srcset="/logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="/logo.svg" alt=""></picture>${SITE}</a>
-  <nav><a href="/#projects">Проекты</a></nav>
+  <div class="top-in">
+    <a class="brand" href="/"><picture><source srcset="/logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="/logo.svg" alt=""></picture>${SITE}</a>
+    <nav><a href="/#projects">Проекты</a><a href="/#how">Как это работает</a></nav>
+  </div>
 </header>
 ${body}
-<footer class="foot"><span>${SITE} — промты и исходники проектов, сделанных с Claude</span><span>Всё бесплатно</span></footer>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-mark">${SITE}</div>
+    <p>Промты и исходники проектов, сделанных с Claude.<br>Бери, повторяй, переделывай под себя.</p>
+    <span>Всё бесплатно · ${new Date().getFullYear()}</span>
+  </div>
+</footer>
 <script src="/app.js"></script>
 </body>
 </html>
@@ -82,78 +95,112 @@ const projects = readdirSync(join(root, 'content/projects')).map((slug) => {
   return { slug, dir, ...JSON.parse(readFileSync(join(dir, 'meta.json'), 'utf8')), prompts: readPrompts(join(dir, 'prompt.md')) }
 }).sort((a, b) => b.date.localeCompare(a.date))
 
-for (const p of projects) {
+for (const [i, p] of projects.entries()) {
   const out = join(dist, 'p', p.slug)
   mkdirSync(out, { recursive: true })
   for (const f of readdirSync(p.dir)) if (!/^(meta\.json|prompt\.md)$/.test(f)) cpSync(join(p.dir, f), join(out, f))
 
-  let zip = ''
+  p.n = projects.length - i
   if (p.source) {
     const z = buildZip(p.slug, p.source)
     cpSync(z, join(out, `${p.slug}.zip`))
-    zip = `<a class="btn primary" href="/p/${p.slug}/${p.slug}.zip" download>Скачать исходники <span>zip · ${mb(statSync(z).size)}</span></a>`
+    p.zipSize = mb(statSync(z).size)
   }
-  let demo = ''
-  if (p.demo) {
-    cpSync(buildDemo(p.slug, p.demo), join(dist, 'demo', p.slug), { recursive: true })
-    demo = `<a class="btn" href="/demo/${p.slug}/" target="_blank" rel="noopener">Открыть демо ↗</a>`
-  }
+  if (p.demo) cpSync(buildDemo(p.slug, p.demo), join(dist, 'demo', p.slug), { recursive: true })
+
+  const zip = p.source ? `<a class="btn primary" href="/p/${p.slug}/${p.slug}.zip" download><span class="btn-t">Скачать исходники</span><span class="btn-s">zip · ${p.zipSize}</span></a>` : ''
+  const demo = p.demo ? `<a class="btn ghost" href="/demo/${p.slug}/" target="_blank" rel="noopener"><span class="btn-t">Открыть демо</span><span class="btn-s">↗</span></a>` : ''
   const media = p.video
-    ? `<video src="${esc(p.video)}" poster="${esc(p.poster)}" controls playsinline preload="metadata"></video>`
+    ? `<video src="${esc(p.video)}" poster="${esc(p.poster)}" autoplay muted loop playsinline></video>`
     : `<img src="${esc(p.poster)}" alt="${esc(p.title)}">`
-  const prompts = p.prompts.map((pr, i) => `
+  const total = p.prompts.reduce((s, pr) => s + words(pr.body), 0)
+  const prompts = p.prompts.map((pr, j) => `
     <div class="prompt">
-      <div class="prompt-head"><span>${p.prompts.length > 1 ? `${i + 1}. ` : ''}${esc(pr.title)}</span><button class="copy" type="button">Скопировать</button></div>
+      <div class="prompt-head">
+        <span class="prompt-n">${p.prompts.length > 1 ? num(j) + ' · ' : ''}${esc(pr.title)}</span>
+        <span class="prompt-meta">${words(pr.body)} слов</span>
+        <button class="copy" type="button">Скопировать</button>
+      </div>
       <div class="prompt-body">${paras(pr.body)}</div>
       <textarea hidden>${esc(pr.body)}</textarea>
     </div>`).join('')
-  const shots = (p.shots || []).map((s) => `<img src="${esc(s)}" alt="" loading="lazy">`).join('')
+  const shots = (p.shots || []).map((s) => `<figure><img src="${esc(s)}" alt="" loading="lazy"></figure>`).join('')
 
   writeFileSync(join(out, 'index.html'), page(`${p.title} — ${SITE}`, `
+<section class="cover">
+  <div class="cover-media">${media}</div>
+  <div class="cover-text">
+    <div class="eyebrow">Проект № ${num(p.n - 1)} · ${ruDate(p.date)}</div>
+    <h1>${esc(p.title)}</h1>
+    <p class="cover-lead">${esc(p.subtitle)}</p>
+    <div class="actions">${zip}${demo}</div>
+  </div>
+</section>
 <main class="wrap project">
-  <a class="back" href="/">← Все проекты</a>
-  <h1>${esc(p.title)}</h1>
-  <p class="lead">${esc(p.subtitle)}</p>
-  <div class="actions">${zip}${demo}</div>
-  <figure class="media">${media}</figure>
   <section class="cols">
     <div>
-      <h2>${p.prompts.length > 1 ? 'Промты' : 'Промт'}</h2>
-      <p class="hint">Вставь в Claude Code в пустой папке — и он соберёт такой же проект.</p>
+      <div class="label">${p.prompts.length > 1 ? 'Промты' : 'Промт'}</div>
+      <h2>Вставь это в Claude Code</h2>
+      <p class="hint">В пустой папке. ${total} слов — и Claude соберёт такой же проект с нуля.</p>
       ${prompts}
     </div>
     <aside class="facts">
       <dl>
         <dt>Что это</dt><dd>${esc(p.about)}</dd>
         ${p.stack ? `<dt>На чём</dt><dd>${esc(p.stack)}</dd>` : ''}
-        <dt>Опубликовано</dt><dd>${ruDate(p.date)}</dd>
+        ${p.zipSize ? `<dt>Исходники</dt><dd>Весь проект одним архивом, ${p.zipSize}</dd>` : ''}
       </dl>
     </aside>
   </section>
-  ${shots ? `<section class="shots">${shots}</section>` : ''}
-</main>`, p.subtitle))
+  ${shots ? `<section class="shots"><div class="label">Кадры</div>${shots}</section>` : ''}
+</main>`, p.subtitle, 'is-project'))
 }
 
-const cards = projects.map((p) => `
+const excerpt = (p) => {
+  const t = p.prompts[0].body.replace(/\s+/g, ' ')
+  return t.length > 190 ? t.slice(0, t.lastIndexOf(' ', 190)) + '…' : t
+}
+const tags = (p) => (p.tags || []).map((t) => `<span>${esc(t)}</span>`).join('')
+const [first, ...rest] = projects
+const feature = first ? `
+  <a class="feature" href="/p/${first.slug}/">
+    <div class="feature-media"><img src="/p/${first.slug}/${esc(first.poster)}" alt=""></div>
+    <div class="feature-text">
+      <div class="eyebrow">№ ${num(first.n - 1)} · Новое</div>
+      <h3>${esc(first.title)}</h3>
+      <p class="feature-sub">${esc(first.subtitle)}</p>
+      <blockquote>«${esc(excerpt(first))}»</blockquote>
+      <div class="feature-foot"><div class="tags">${tags(first)}</div><span class="more">Смотреть проект →</span></div>
+    </div>
+  </a>` : ''
+const cards = rest.map((p) => `
   <a class="card" href="/p/${p.slug}/">
     <div class="thumb"><img src="/p/${p.slug}/${esc(p.poster)}" alt="" loading="lazy"></div>
     <div class="card-text">
+      <div class="eyebrow">№ ${num(p.n - 1)} · ${ruDate(p.date)}</div>
       <h3>${esc(p.title)}</h3>
       <p>${esc(p.subtitle)}</p>
-      <div class="tags">${(p.tags || []).map((t) => `<span>${esc(t)}</span>`).join('')}<span class="when">${ruDate(p.date)}</span></div>
+      <div class="tags">${tags(p)}</div>
     </div>
   </a>`).join('')
 
 writeFileSync(join(dist, 'index.html'), page(`${SITE} — промты и исходники`, `
 <main class="wrap">
   <section class="hero">
-    <h1>Промты, из которых<br>получаются проекты</h1>
-    <p class="lead">Готовые работы, сделанные с Claude. У каждой — промт, который можно скопировать, живое демо и исходники одним архивом. Бесплатно и без регистрации.</p>
+    <div class="eyebrow"><i></i>Открытая мастерская</div>
+    <h1>Промты, из которых<br><em>получаются проекты</em></h1>
+    <p class="lead">Готовые работы, сделанные с Claude. У каждой — промт, живое демо и исходники одним архивом. Бесплатно и без регистрации.</p>
   </section>
-  <section id="projects">
+  <section id="how" class="how">
+    <div><b>01</b><h4>Копируешь промт</h4><p>Ровно тот текст, с которого начался проект.</p></div>
+    <div><b>02</b><h4>Смотришь демо</h4><p>Живая версия прямо в браузере, без установки.</p></div>
+    <div><b>03</b><h4>Скачиваешь исходники</h4><p>Весь код и ассеты — разбирай и меняй под себя.</p></div>
+  </section>
+  <section id="projects" class="projects">
     <div class="section-head"><h2>Проекты</h2><span>${projects.length}</span></div>
-    <div class="grid">${cards}</div>
+    ${feature}
+    ${cards ? `<div class="grid">${cards}</div>` : ''}
   </section>
-</main>`, 'Промты и исходники проектов, сделанных с Claude'))
+</main>`, 'Промты и исходники проектов, сделанных с Claude', 'is-home'))
 
 console.log(`Готово: ${projects.length} проект(ов) → dist/`)
