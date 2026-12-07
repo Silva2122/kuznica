@@ -12,7 +12,7 @@
     "shot-2.jpg"
   ],
   "about": "Вся арена «Локомотива» в 3D: крутишь её мышкой, жмёшь на сектор, камера подлетает к нему, выбираешь кресло и смотришь вид на лёд с этого места. 4 944 кресла, свет запечён в Blender.",
-  "stack": "Vite, React, React Three Fiber, Blender 5.2",
+  "stack": "Модель — Astra GPT 6.2 и Blender 5.2. Сайт — Claude Code: Vite, React, React Three Fiber",
   "demo": {
     "cwd": "/home/vibe/projects/arena-2000-tickets/web",
     "cmd": "npx vite build --base={base} --outDir {out} --emptyOutDir",

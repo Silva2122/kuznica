@@ -12,16 +12,24 @@ const args = new Set(process.argv.slice(2))
 const SITE = 'Кузница'
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-const paras = (s) => s.trim().split(/\n\s*\n/).map((p) => `<p>${esc(p.trim()).replace(/\n/g, '<br>')}</p>`).join('')
+// Промт — простой markdown: «### » — раздел, строки с «- » — список, остальное — абзацы.
+const paras = (s) => s.trim().split(/\n\s*\n/).map((b) => {
+  b = b.trim()
+  if (b.startsWith('### ')) return `<h4>${esc(b.slice(4))}</h4>`
+  if (/^- /.test(b)) return `<ul>${b.split('\n').map((l) => `<li>${esc(l.replace(/^- /, ''))}</li>`).join('')}</ul>`
+  return `<p>${esc(b).replace(/\n/g, '<br>')}</p>`
+}).join('')
 const mb = (n) => (n / 1048576).toLocaleString('ru-RU', { maximumFractionDigits: n < 10485760 ? 1 : 0 }) + ' МБ'
 const ruDate = (d) => new Date(d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).replace(' г.', '')
 
 function readPrompts(file) {
   const text = readFileSync(file, 'utf8').trim()
-  if (!/^## /m.test(text)) return [{ title: 'Промт', body: text }]
+  if (!/^## /m.test(text)) return [{ title: 'Промт', tool: 'Claude Code', body: text }]
+  // «## Название | Где запускать»
   return text.split(/^## /m).filter((s) => s.trim()).map((s) => {
-    const [title, ...rest] = s.split('\n')
-    return { title: title.trim(), body: rest.join('\n').trim() }
+    const [head, ...rest] = s.split('\n')
+    const [title, tool = 'Claude Code'] = head.split('|').map((x) => x.trim())
+    return { title, tool, body: rest.join('\n').trim() }
   })
 }
 
@@ -118,10 +126,12 @@ for (const [i, p] of projects.entries()) {
     <div class="prompt">
       <div class="prompt-head">
         <span class="prompt-n">${p.prompts.length > 1 ? num(j) + ' · ' : ''}${esc(pr.title)}</span>
-        <span class="prompt-meta">${words(pr.body)} слов</span>
+        <span class="prompt-tool">${esc(pr.tool)}</span>
+        <span class="prompt-meta">${words(pr.body).toLocaleString('ru-RU')} слов</span>
         <button class="copy" type="button">Скопировать</button>
       </div>
-      <div class="prompt-body">${paras(pr.body)}</div>
+      <div class="prompt-body${words(pr.body) > 350 ? ' long' : ''}">${paras(pr.body)}</div>
+      ${words(pr.body) > 350 ? '<button class="expand" type="button">Показать целиком</button>' : ''}
       <textarea hidden>${esc(pr.body)}</textarea>
     </div>`).join('')
   const shots = (p.shots || []).map((s) => `<figure><img src="${esc(s)}" alt="" loading="lazy"></figure>`).join('')
@@ -140,8 +150,10 @@ for (const [i, p] of projects.entries()) {
   <section class="cols">
     <div>
       <div class="label">${p.prompts.length > 1 ? 'Промты' : 'Промт'}</div>
-      <h2>Вставь это в Claude Code</h2>
-      <p class="hint">В пустой папке. ${total} слов — и Claude соберёт такой же проект с нуля.</p>
+      <h2>${p.prompts.length > 1 ? `${p.prompts.length} шага до проекта` : `Вставь это в ${esc(p.prompts[0].tool)}`}</h2>
+      <p class="hint">${p.prompts.length > 1
+        ? p.prompts.map((pr, j) => `${j ? 'потом' : 'Сначала'} ${esc(pr.title.toLowerCase())} — в ${esc(pr.tool)}`).join(', ') + '.'
+        : `В пустой папке. ${total} слов — и проект соберётся с нуля.`}</p>
       ${prompts}
     </div>
     <aside class="facts">

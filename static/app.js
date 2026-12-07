@@ -29,3 +29,12 @@ document.querySelectorAll('.how > div, .feature, .card, .prompt, .facts, .shots 
   el.style.transitionDelay = `${(i % 3) * 80}ms`
   io.observe(el)
 })
+
+document.querySelectorAll('.expand').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const body = btn.closest('.prompt').querySelector('.prompt-body')
+    const open = body.classList.toggle('open')
+    btn.textContent = open ? 'Свернуть' : 'Показать целиком'
+    if (!open) body.closest('.prompt').scrollIntoView({ block: 'start' })
+  })
+})
