@@ -141,7 +141,7 @@ for (const [i, p] of projects.entries()) {
   <div class="cover-media">${media}</div>
   <div class="cover-text">
     <div class="eyebrow">Проект № ${num(p.n - 1)} · ${ruDate(p.date)}</div>
-    <h1>${esc(p.title)}</h1>
+    <h1 class="t-d1">${esc(p.title)}</h1>
     <p class="cover-lead">${esc(p.subtitle)}</p>
     <div class="actions">${zip}${demo}</div>
   </div>
@@ -150,7 +150,7 @@ for (const [i, p] of projects.entries()) {
   <section class="cols">
     <div>
       <div class="label">${p.prompts.length > 1 ? 'Промты' : 'Промт'}</div>
-      <h2>${p.prompts.length > 1 ? `${p.prompts.length} шага до проекта` : `Вставь это в ${esc(p.prompts[0].tool)}`}</h2>
+      <h2 class="t-d2">${p.prompts.length > 1 ? `${p.prompts.length} шага до проекта` : `Вставь это в ${esc(p.prompts[0].tool)}`}</h2>
       <p class="hint">${p.prompts.length > 1
         ? p.prompts.map((pr, j) => `${j ? 'потом' : 'Сначала'} ${esc(pr.title.toLowerCase())} — в ${esc(pr.tool)}`).join(', ') + '.'
         : `В пустой папке. ${total} слов — и проект соберётся с нуля.`}</p>
@@ -169,7 +169,8 @@ for (const [i, p] of projects.entries()) {
 }
 
 const excerpt = (p) => {
-  const t = p.prompts[0].body.replace(/\s+/g, ' ')
+  // Первый обычный абзац, без заголовков и списков
+  const t = p.prompts[0].body.split(/\n\s*\n/).find((b) => !/^(### |- )/.test(b.trim())).replace(/\s+/g, ' ').trim()
   return t.length > 190 ? t.slice(0, t.lastIndexOf(' ', 190)) + '…' : t
 }
 const tags = (p) => (p.tags || []).map((t) => `<span>${esc(t)}</span>`).join('')
@@ -179,7 +180,7 @@ const feature = first ? `
     <div class="feature-media"><img src="/p/${first.slug}/${esc(first.poster)}" alt=""></div>
     <div class="feature-text">
       <div class="eyebrow">№ ${num(first.n - 1)} · Новое</div>
-      <h3>${esc(first.title)}</h3>
+      <h3 class="t-d2">${esc(first.title)}</h3>
       <p class="feature-sub">${esc(first.subtitle)}</p>
       <blockquote>«${esc(excerpt(first))}»</blockquote>
       <div class="feature-foot"><div class="tags">${tags(first)}</div><span class="more">Смотреть проект →</span></div>
@@ -190,7 +191,7 @@ const cards = rest.map((p) => `
     <div class="thumb"><img src="/p/${p.slug}/${esc(p.poster)}" alt="" loading="lazy"></div>
     <div class="card-text">
       <div class="eyebrow">№ ${num(p.n - 1)} · ${ruDate(p.date)}</div>
-      <h3>${esc(p.title)}</h3>
+      <h3 class="t-d3">${esc(p.title)}</h3>
       <p>${esc(p.subtitle)}</p>
       <div class="tags">${tags(p)}</div>
     </div>
@@ -200,16 +201,16 @@ writeFileSync(join(dist, 'index.html'), page(`${SITE} — промты и исх
 <main class="wrap">
   <section class="hero">
     <div class="eyebrow"><i></i>Открытая мастерская</div>
-    <h1>Промты, из которых<br><em>получаются проекты</em></h1>
+    <h1 class="t-d1">Промты, из которых<br><em>получаются проекты</em></h1>
     <p class="lead">Готовые работы, сделанные с Claude. У каждой — промт, живое демо и исходники одним архивом. Бесплатно и без регистрации.</p>
   </section>
   <section id="how" class="how">
-    <div><b>01</b><h4>Копируешь промт</h4><p>Ровно тот текст, с которого начался проект.</p></div>
-    <div><b>02</b><h4>Смотришь демо</h4><p>Живая версия прямо в браузере, без установки.</p></div>
-    <div><b>03</b><h4>Скачиваешь исходники</h4><p>Весь код и ассеты — разбирай и меняй под себя.</p></div>
+    <div><b>01</b><h4 class="t-d3">Копируешь промт</h4><p>Ровно тот текст, с которого начался проект.</p></div>
+    <div><b>02</b><h4 class="t-d3">Смотришь демо</h4><p>Живая версия прямо в браузере, без установки.</p></div>
+    <div><b>03</b><h4 class="t-d3">Скачиваешь исходники</h4><p>Весь код и ассеты — разбирай и меняй под себя.</p></div>
   </section>
   <section id="projects" class="projects">
-    <div class="section-head"><h2>Проекты</h2><span>${projects.length}</span></div>
+    <div class="section-head"><h2 class="t-d2">Проекты</h2><span>${projects.length}</span></div>
     ${feature}
     ${cards ? `<div class="grid">${cards}</div>` : ''}
   </section>
