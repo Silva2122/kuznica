@@ -18,4 +18,5 @@
 node scripts/build.mjs            # dist/; zip и демо берутся из .cache, если уже собраны
 node scripts/build.mjs --zip --demo   # пересобрать архивы и демо
 PORT=4500 node scripts/serve.mjs
+scripts/deploy.sh                 # выложить на https://silva2122.github.io/kuznica/
 ```

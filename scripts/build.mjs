@@ -1,14 +1,17 @@
 // Собирает статический сайт в dist/ из content/projects/<slug>/.
 // У проекта: meta.json, prompt.md (несколько промтов — через заголовки «## »), картинки.
 // Архив исходников и демо пересобираются, только если их ещё нет; --zip и --demo — пересобрать принудительно.
+// --base=/kuznica/ --out=dist-pages — сборка для GitHub Pages, где сайт живёт в подпапке.
 import { execSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '..')
-const dist = join(root, 'dist')
 const cache = join(root, '.cache')
 const args = new Set(process.argv.slice(2))
+const opt = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').split('=')[1] || d
+const BASE = opt('base', '/')
+const dist = join(root, opt('out', 'dist'))
 const SITE = 'Кузница'
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -42,8 +45,8 @@ function buildZip(slug, src) {
 }
 
 function buildDemo(slug, demo) {
-  const out = join(cache, 'demo', slug)
-  const base = `/demo/${slug}/`
+  const base = `${BASE}demo/${slug}/`
+  const out = join(cache, 'demo', BASE === '/' ? slug : `${slug}@${BASE.replace(/\//g, '')}`)
   if (!existsSync(out) || args.has('--demo')) {
     execSync(demo.cmd.replace('{base}', base).replace('{out}', out), { cwd: demo.cwd, stdio: 'inherit' })
     // Пути из кода вида '/models/...' Vite не трогает — переводим их в подпапку демо.
@@ -125,7 +128,7 @@ for (const [i, p] of projects.entries()) {
     const d = join(dist, 'demo', p.slug)
     cpSync(buildDemo(p.slug, p.demo), d, { recursive: true })
     const app = readFileSync(join(d, 'index.html'), 'utf8')
-    writeFileSync(join(d, 'app.html'), app.replace('<head>', `<head>\n<script src="/desktop-check.js"></script>\n<script>if (!isDesktop()) location.replace('./' + location.search)</script>`))
+    writeFileSync(join(d, 'app.html'), app.replace('<head>', `<head>\n<script src="${BASE}desktop-check.js"></script>\n<script>if (!isDesktop()) location.replace('./' + location.search)</script>`))
     writeFileSync(join(d, 'index.html'), readFileSync(join(root, 'scripts/gate.html'), 'utf8')
       .replaceAll('{{title}}', esc(p.title)).replaceAll('{{slug}}', p.slug).replaceAll('{{poster}}', `/p/${p.slug}/${p.poster}`))
   }
@@ -230,4 +233,16 @@ writeFileSync(join(dist, 'index.html'), page(`${SITE} — промты и исх
   </section>
 </main>`, 'Промты и исходники проектов, сделанных с Claude', 'is-home'))
 
-console.log(`Готово: ${projects.length} проект(ов) → dist/`)
+// Корневые ссылки сайта (/style.css, /p/…, url(/fonts/…)) переводим в подпапку BASE. Само демо уже собрано с нужным base.
+if (BASE !== '/') {
+  const fix = (f) => writeFileSync(f, readFileSync(f, 'utf8').replace(/((?:href|src|srcset)="|url\()\/(?!\/)/g, `$1${BASE}`))
+  const walk = (d) => readdirSync(d).forEach((f) => {
+    const p = join(d, f)
+    if (statSync(p).isDirectory()) return f === 'demo' ? readdirSync(p).forEach((s) => fix(join(p, s, 'index.html'))) : walk(p)
+    if (/\.(html|css)$/.test(f)) fix(p)
+  })
+  walk(dist)
+  writeFileSync(join(dist, '.nojekyll'), '')
+}
+
+console.log(`Готово: ${projects.length} проект(ов) → ${dist.replace(root + '/', '')}/ (base ${BASE})`)
