@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<script src="/kuznica/desktop-check.js"></script>
+<script>if (!isDesktop()) location.replace('./' + location.search)</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Библіотека русской классики</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{
+  --paper:#EDEBE6; --sheet:#F4F2ED; --ink:#141414; --muted:#6D6A63; --cobalt:#1F3FB0; --verm:#C8402A;
+  --rule:rgba(20,20,20,.9); --ease:cubic-bezier(.2,.8,.2,1);
+  --H:min(46vh, 31vw);
+  --sans:"Inter Tight", system-ui, sans-serif;
+  --serif:"Cormorant Garamond", Georgia, serif;
+  --old:"Old Standard TT", Georgia, serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--paper);color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-family:var(--sans)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+@media (pointer:fine){html,body,button,a,.tape{cursor:none}}
+
+.lbl{font-family:var(--sans);font-weight:600;font-size:10.5px;line-height:1;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
+.box{display:inline-flex;align-items:center;gap:.5em;height:21px;padding:0 8px;border:1px solid var(--rule)}
+.old{font-family:var(--old);font-weight:400;text-transform:none;letter-spacing:.02em;font-size:1.12em}
+
+.grain{position:fixed;inset:0;z-index:2;pointer-events:none;mix-blend-mode:multiply;opacity:.55;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .42 0 0 0 0 .38 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* top bar */
+.top{position:fixed;left:0;right:0;top:0;height:84px;padding:0 32px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;z-index:20}
+.top .back{justify-self:start}
+.top .career{justify-self:end}
+.logo{display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--cobalt)}
+.logo b{font-family:var(--old);font-weight:700;font-size:23px;letter-spacing:.03em;line-height:1}
+.logo span{font-family:var(--sans);font-weight:600;font-size:9px;letter-spacing:.34em;padding-left:.34em;line-height:1}
+
+/* tabs */
+.tabs{position:fixed;left:50%;top:calc(50% - var(--H)/2 - 86px);transform:translateX(-50%);display:flex;z-index:20}
+.tabs .ind{position:absolute;left:0;top:0;height:23px;background:var(--cobalt);transition:width .6s var(--ease),transform .6s var(--ease)}
+.tabs button{position:relative;height:23px;padding:0 11px;border:1px solid var(--rule);margin-left:-1px;display:inline-flex;align-items:center;gap:.4em;transition:color .45s}
+.tabs button.on{color:#fff}
+
+/* shelf */
+.shelf{position:fixed;left:0;right:0;top:calc(50% - var(--H)/2 - 40px);height:calc(var(--H) + 80px);perspective:2200px;perspective-origin:50% 50%;touch-action:pan-y;z-index:10}
+.board{position:absolute;left:0;top:0;height:calc(var(--H)*.06);pointer-events:none;border-radius:1px;
+  background:url(img/cloth.webp) 0 0/300px,linear-gradient(180deg,#9b7a50 0,#87683f 18%,#6f5433 100%);background-blend-mode:multiply;
+  box-shadow:inset 0 1px 0 rgba(255,230,190,.45),inset 0 -2px 3px rgba(0,0,0,.25),0 18px 26px -14px rgba(40,28,12,.55)}
+.stage{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.tape{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+.sp,.cv{position:absolute;top:calc(var(--hh)/-2);height:var(--hh);backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:2px;overflow:hidden}
+.sp::after,.cv::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--shade,0);pointer-events:none}
+
+/* spine */
+.sp{width:var(--ws);left:calc(var(--ws)/-2);transform:translateZ(calc(var(--d)/2));
+  background:url(img/cloth.webp) 0 0/220px, var(--c);background-blend-mode:multiply;color:var(--t);
+  display:flex;flex-direction:column;align-items:center;padding:calc(var(--wf)*.16) 0 calc(var(--wf)*.14)}
+.sp::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(0,0,0,.38) 0,rgba(0,0,0,.08) 9%,rgba(255,255,255,.16) 30%,rgba(255,255,255,0) 52%,rgba(0,0,0,.1) 80%,rgba(0,0,0,.42) 100%)}
+.sp .wear{position:absolute;inset:0;pointer-events:none;z-index:1;mix-blend-mode:screen;
+  background:radial-gradient(120% 6% at 50% 0,rgba(236,222,190,.55),transparent 70%),radial-gradient(120% 7% at 50% 100%,rgba(236,222,190,.6),transparent 70%),
+  radial-gradient(14% 30% at 0 40%,rgba(236,222,190,.35),transparent 70%),radial-gradient(14% 26% at 100% 68%,rgba(236,222,190,.3),transparent 70%),
+  radial-gradient(40% 8% at 30% 55%,rgba(236,222,190,.22),transparent 70%),
+  repeating-linear-gradient(97deg,transparent 0 9px,rgba(236,222,190,.10) 9px 10px,transparent 10px 23px)}
+.sp.worn .st span,.sp.worn .sa{opacity:.72}
+.sp.worn .med{filter:saturate(.6) contrast(.9) sepia(.25)}
+.sp.worn .band{opacity:.45}
+.sp .band{width:100%;height:calc(var(--wf)*.05);border-top:1px solid currentColor;border-bottom:1px solid currentColor;opacity:.8;flex:none}
+.sp .med{width:calc(var(--wf)*.66);aspect-ratio:1;border-radius:50%;margin:calc(var(--wf)*.18) 0 calc(var(--wf)*.12);flex:none;
+  background-size:300% auto;background-position:50% 76%;background-color:#EDE6D6;box-shadow:0 0 0 1.5px var(--t),0 0 0 3px var(--c),0 0 0 4px var(--t);filter:saturate(.9) contrast(1.05)}
+.sp .st{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;width:100%}
+.sp .st span{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--serif);font-weight:600;font-size:calc(var(--wf)*.34);
+  letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;line-height:1}
+.sp .sa{font-family:var(--old);font-weight:700;font-size:calc(var(--wf)*.155);letter-spacing:.02em;margin:calc(var(--wf)*.12) 0 calc(var(--wf)*.1);white-space:nowrap;flex:none}
+.sp .sn{font-family:var(--sans);font-weight:600;font-size:calc(var(--wf)*.13);letter-spacing:.08em;border:1px solid currentColor;padding:.35em .45em .3em;margin-bottom:calc(var(--wf)*.18);line-height:1;flex:none}
+
+/* cover */
+.cv{width:var(--d);left:calc(var(--d)/-2);transform:rotateY(90deg) translateZ(calc(var(--ws)/2));
+  box-shadow:0 30px 60px -28px rgba(20,16,10,.55);background:#EDE6D6 center/cover no-repeat}
+.cv::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:url(img/cloth.webp) 0 0/260px,linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,.05) 4%,rgba(255,255,255,0) 8%,rgba(255,255,255,0) 94%,rgba(0,0,0,.12));mix-blend-mode:multiply;opacity:.3}
+.cv .ci{position:absolute;inset:0;padding:calc(var(--d)*.085) calc(var(--d)*.08);display:flex;flex-direction:column;z-index:1}
+.cv .ca{font-family:var(--old);font-weight:700;font-size:calc(var(--d)*.052);letter-spacing:.06em;color:var(--verm);text-align:center}
+.cv .ct{font-family:var(--old);font-weight:700;font-size:calc(var(--d)*.118);line-height:1.02;text-align:center;margin-top:calc(var(--d)*.05);letter-spacing:-.005em;white-space:nowrap}
+.cv .cr{width:calc(var(--d)*.16);height:1px;background:var(--ink);margin:calc(var(--d)*.05) auto 0}
+.cv .cf{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-family:var(--sans);font-weight:600;font-size:calc(var(--d)*.03);letter-spacing:.12em;text-transform:uppercase}
+.cv .cf b{white-space:nowrap;border:1px solid var(--ink);padding:.45em .55em .38em;font-weight:600;background:rgba(237,230,214,.85)}
+.cv .cf i{font-style:normal;background:rgba(237,230,214,.85);padding:.2em .3em}
+
+/* play */
+.play{position:fixed;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;border:1px solid var(--cobalt);color:var(--cobalt);background:rgba(237,235,230,.75);
+  display:grid;place-items:center;z-index:30;transform:scale(0);left:0;top:0}
+.play svg{width:12px;height:12px;margin-left:2px}
+
+/* caption */
+.cap{position:fixed;left:50%;transform:translateX(-50%);top:calc(50% + var(--H)/2 + var(--H)*.06 + 42px);display:flex;flex-direction:column;align-items:center;gap:9px;pointer-events:none;z-index:20}
+.m{overflow:hidden;width:min(92vw,760px);text-align:center;position:relative}
+.m>span{display:block}
+.m>span+span{position:absolute;left:0;right:0;top:0}
+.cap .t{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.08;letter-spacing:-.005em}
+.cap .s{color:var(--cobalt);font-weight:500;font-size:10.5px;line-height:1.25}
+.cap .y{font-family:var(--sans);font-weight:500;font-size:11px;letter-spacing:.08em}
+
+.arrow{position:fixed;top:calc(50% + var(--H)/2 + var(--H)*.06 + 52px);width:44px;height:44px;display:grid;place-items:center;z-index:20}
+.arrow svg{width:18px;height:10px;overflow:visible}
+.arrow.l{left:20px}.arrow.r{right:20px}
+
+.foot{position:fixed;left:32px;right:32px;bottom:26px;display:flex;justify-content:space-between;z-index:20}
+
+/* cursor */
+.cur{position:fixed;left:0;top:0;width:58px;height:58px;margin:-29px 0 0 -29px;z-index:100;pointer-events:none;display:none}
+@media (pointer:fine){.cur{display:block}}
+.cur .ring{position:absolute;inset:0;border:1.5px solid var(--ink);border-radius:50%;transition:transform .5s var(--ease),background-color .4s var(--ease),border-color .4s var(--ease)}
+.cur .dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--ink);transition:transform .4s var(--ease)}
+.cur .cl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:10px;line-height:1.25;letter-spacing:.1em;text-align:center;transform:scale(0);transition:transform .45s var(--ease)}
+.cur .cl i{font-family:var(--old);font-style:normal;font-weight:400;letter-spacing:.02em;font-size:11px}
+.cur.spine .ring{transform:scale(.72)}
+.cur.btn .ring{transform:scale(.55)}.cur.btn .dot{transform:scale(0)}
+.cur.open .ring{transform:scale(1.75);background:var(--cobalt);border-color:var(--cobalt)}
+.cur.open .dot{transform:scale(0)}.cur.open .cl{transform:scale(1)}
+
+/* detail */
+.detail{position:fixed;inset:0;z-index:60;background:var(--sheet);visibility:hidden;display:grid;grid-template-columns:1fr 1fr;gap:4vw;padding:110px 6vw 56px 7vw;align-items:center}
+.detail .close{position:absolute;left:32px;top:31px}
+.detail .dlogo{position:absolute;left:0;right:0;top:0;height:84px;display:flex;justify-content:center;align-items:center;pointer-events:none}
+.dcol{display:flex;flex-direction:column;gap:18px;max-width:540px;justify-self:end;width:100%}
+.dcol .m{width:auto;text-align:left}
+.dcol .m>span{will-change:transform}
+.d-sub{color:var(--cobalt)}
+.d-title{font-family:var(--serif);font-weight:600;font-size:clamp(44px,5.4vw,84px);line-height:1;letter-spacing:-.02em;padding-bottom:.06em}
+.d-meta{color:var(--muted)}
+.d-syn{font-family:var(--serif);font-weight:500;font-size:20px;line-height:1.45;max-width:42ch}
+.d-cred{font-family:var(--serif);font-style:italic;font-weight:500;font-size:17px;color:var(--muted)}
+.d-cred .old{font-style:normal;font-size:1em}
+.d-btn{height:44px;padding:0 20px;border:1px solid var(--cobalt);color:var(--cobalt);display:inline-flex;align-items:center;margin-top:10px;gap:.5em}
+.poster{height:min(100%,78vh);aspect-ratio:600/900;justify-self:start;max-width:100%;position:relative}
+/* library ambience */
+.lamp{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse 60% 55% at 50% 40%,rgba(255,238,205,.45),rgba(255,238,205,0) 70%),radial-gradient(ellipse 110% 95% at 50% 45%,rgba(60,44,24,0) 55%,rgba(60,44,24,.17) 100%)}
+:root{--violet:#4A3B8F;--stampmask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.6 2.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.ink{color:var(--violet);-webkit-mask-image:var(--stampmask);mask-image:var(--stampmask);-webkit-mask-size:160px;mask-size:160px}
+.hallstamp{position:fixed;right:46px;top:96px;width:104px;height:104px;z-index:12;transform:rotate(-14deg);pointer-events:none;mix-blend-mode:multiply}
+.hallstamp svg{width:100%;height:100%;display:block}
+.sp .lab{flex:none;background:#F3EEE2;color:#1d1a16;font-family:"PT Mono",monospace;font-size:calc(var(--wf)*.15);line-height:1.15;text-align:center;
+  width:calc(var(--wf)*.62);padding:.35em 0 .3em;margin-top:calc(var(--wf)*.12);border-radius:1px;transform:rotate(var(--lr,0deg));
+  box-shadow:0 0 0 .5px rgba(0,0,0,.25),inset 0 0 6px rgba(120,95,50,.35)}
+.d-q{font-family:var(--serif);font-style:italic;font-weight:500;font-size:21px;line-height:1.35;max-width:36ch;padding-left:18px;border-left:1px solid var(--verm)}
+.card{position:relative;font-family:"PT Mono",monospace;font-size:12.5px;line-height:1.45;color:#22201c;background:#FBF8F0;width:min(100%,420px);
+  padding:14px 18px 30px;margin-bottom:14px;border:1px solid rgba(20,20,20,.18);box-shadow:0 10px 24px -16px rgba(40,30,15,.45);display:grid;grid-template-columns:52px 1fr;column-gap:6px;white-space:normal}
+.card::after{content:"";position:absolute;left:50%;bottom:9px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--sheet);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.card .sh{white-space:pre;line-height:1.45}
+.card .ix{grid-column:2;margin-top:8px;color:#5c5850}
+.slip{position:absolute;left:-46px;bottom:-26px;width:210px;background:#F6F1E3;border:1px solid rgba(20,20,20,.22);transform:rotate(4deg);
+  box-shadow:0 14px 30px -18px rgba(40,30,15,.55);padding:10px 12px 8px;z-index:2}
+.slip h4{font-family:var(--old);font-weight:700;font-size:12px;text-align:center;letter-spacing:.04em;padding-bottom:6px;border-bottom:1px solid rgba(20,20,20,.6)}
+.slip .row{height:24px;border-bottom:1px solid rgba(20,20,20,.28);display:flex;align-items:center;justify-content:center}
+.slip .dt{font-family:"PT Mono",monospace;font-weight:400;font-size:13px;letter-spacing:.08em;border:1.5px solid currentColor;padding:1px 6px 0;border-radius:3px;line-height:1.2}
+.d-btn[disabled]{border-color:var(--violet);color:var(--violet);cursor:default}
+
+.poster svg{width:100%;height:100%;display:block}
+
+@media (max-width:767px){
+  :root{--H:min(60vw,40svh)}
+  .top{height:64px;padding:0 16px}
+  .logo b{font-size:18px}.logo span{font-size:7.5px}
+  .lbl{font-size:9px}
+  .top .career{display:none}
+  .tabs{top:calc(50% - var(--H)/2 - 70px)}
+  .tabs button{padding:0 7px}
+  .cap .t{font-size:25px}
+  .arrow.l{left:6px}.arrow.r{right:6px}
+  .foot{left:16px;right:16px;bottom:18px}
+  .detail{grid-template-columns:1fr;overflow-y:auto;padding:84px 22px 40px;gap:24px;align-items:start}
+  .detail .close{left:16px;top:21px}.detail .dlogo{height:64px}
+  .poster{order:-1;height:46svh;justify-self:center}
+  .hallstamp{display:none}
+  .foot .hrs{display:none}
+  .slip{left:-14px;bottom:-14px;width:150px;padding:6px 8px}.slip .row{height:19px}.slip .dt{font-size:10.5px}
+  .d-q{font-size:18px}.card{font-size:11px}
+  .dcol{justify-self:start}
+  .d-title{font-size:42px}.d-syn{font-size:18px}
+}
+</style>
+</head>
+<body>
+<div class="lamp"></div>
+<div class="grain"></div>
+<div class="hallstamp ink" aria-hidden="true"><svg viewBox="0 0 120 120">
+  <defs><path id="hs" d="M60 60 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0"/></defs>
+  <circle cx="60" cy="60" r="57" fill="none" stroke="currentColor" stroke-width="2.4"/>
+  <circle cx="60" cy="60" r="36" fill="none" stroke="currentColor" stroke-width="1.2"/>
+  <text font-family="Old Standard TT, serif" font-weight="700" font-size="10.4" letter-spacing="1.1" fill="currentColor"><textPath href="#hs">БИБЛІОТЕКА РУССКОЙ КЛАССИКИ ✦ ЧИТАЛЬНЫЙ ЗАЛЪ ✦</textPath></text>
+  <text x="60" y="55" text-anchor="middle" font-family="Old Standard TT, serif" font-weight="700" font-size="11" fill="currentColor">Инв.</text>
+  <text x="60" y="72" text-anchor="middle" font-family="PT Mono, monospace" font-size="13" fill="currentColor">1825</text>
+</svg></div>
+
+<header class="top">
+  <a class="lbl box back" href="#">Назад / <span class="old">назадъ</span></a>
+  <div class="logo"><b>Библіотека</b><span>РУССКОЙ КЛАССИКИ</span></div>
+  <div class="lbl career">Фондъ · 12 томовъ · 1825—1967</div>
+</header>
+
+<nav class="tabs" aria-label="Эпохи">
+  <i class="ind"></i>
+  <button class="lbl" data-tab="0">Все / <span class="old">всѣ</span></button>
+  <button class="lbl" data-tab="1">1820–40-е</button>
+  <button class="lbl" data-tab="2">1850–60-е</button>
+  <button class="lbl" data-tab="3">1870–80-е</button>
+  <button class="lbl" data-tab="4">XX век</button>
+</nav>
+
+<section class="shelf" aria-label="Книжная полка"><div class="stage"></div></section>
+
+<button class="play" aria-label="Открыть книгу"><svg viewBox="0 0 12 12"><path d="M1 0 L12 6 L1 12Z" fill="currentColor"/></svg></button>
+
+<div class="cap" aria-live="polite">
+  <div class="m"><span class="t"></span></div>
+  <div class="m"><span class="lbl s"></span></div>
+  <div class="m"><span class="y"></span></div>
+</div>
+
+<button class="arrow l" aria-label="Предыдущая книга"><svg viewBox="0 0 18 10"><path d="M5 1 L1 5 L5 9 M1 5 H17" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+<button class="arrow r" aria-label="Следующая книга"><svg viewBox="0 0 18 10"><path d="M13 1 L17 5 L13 9 M17 5 H1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+
+<footer class="foot">
+  <div class="lbl">© Библиотека русской классики<span class="hrs"> · Читальный зал 9—21</span></div>
+  <div class="lbl"><a href="#">VK</a> / <a href="#">TG</a></div>
+</footer>
+
+<div class="detail" role="dialog" aria-modal="true" aria-label="Книга">
+  <button class="lbl box close">Закрыть / <span class="old">закрыть</span></button>
+  <div class="dlogo"><div class="logo"><b>Библіотека</b><span>РУССКОЙ КЛАССИКИ</span></div></div>
+  <div class="dcol">
+    <div class="m"><span class="lbl d-sub"></span></div>
+    <div class="m"><span class="d-title"></span></div>
+    <div class="m"><span class="lbl d-meta"></span></div>
+    <div class="m"><span class="d-syn"></span></div>
+    <div class="m"><span class="d-q"></span></div>
+    <div class="m"><span><div class="card"></div></span></div>
+    <div class="m"><span><button class="lbl d-btn"></button></span></div>
+  </div>
+  <div class="poster" aria-hidden="true">
+    <svg viewBox="0 0 600 900">
+      <defs>
+        <filter id="ink" x="-30%" y="-30%" width="160%" height="160%">
+          <feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="3" seed="7" result="t"/>
+          <feDisplacementMap in="SourceGraphic" in2="t" scale="120" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <mask id="inkmask" maskUnits="userSpaceOnUse" x="-200" y="-200" width="1000" height="1300">
+          <g filter="url(#ink)" fill="#fff" id="blobs"></g>
+        </mask>
+        <clipPath id="pclip"><rect width="600" height="900"/></clipPath>
+      </defs>
+      <g mask="url(#inkmask)"><g clip-path="url(#pclip)">
+        <image id="pimg" width="600" height="900" preserveAspectRatio="xMidYMid slice"/>
+        <g id="ptext" font-family="Old Standard TT, Georgia, serif" font-weight="700" text-anchor="middle"></g>
+      </g></g>
+    </svg>
+    <div class="slip"><h4>Листокъ срока возврата</h4><div class="rows"></div></div>
+  </div>
+</div>
+
+<div class="cur"><div class="ring"></div><div class="dot"></div><div class="cl lbl">Открыть<i>книгу</i></div></div>
+
+<script>
+// ---------- data ----------
+const BOOKS = [
+  {id:'gore', t:'Горе от ума', o:'Горе отъ ума', ct:'Горе|отъ ума', a:'А. С. Грибоедов', ao:'А. С. Грибоедовъ', sa:'Грибоедовъ', y:1825, g:'Комедия в стихах', p:160, c:'#6E2620', tc:'#E7D7B4', hs:.9,
+   s:'Чацкий возвращается в Москву после трёх лет странствий — с любовью, остротами и правдой, которые здесь никому не нужны.'},
+  {id:'onegin', t:'Евгений Онегин', o:'Евгеній Онѣгинъ', ct:'Евгеній|Онѣгинъ', a:'А. С. Пушкин', ao:'А. С. Пушкинъ', sa:'Пушкинъ', y:1833, g:'Роман в стихах', p:240, c:'#1E2F6B', tc:'#E9DDC0', hs:.95,
+   s:'Столичный денди, уставший от всего на свете, отвергает любовь провинциальной девушки — и понимает, что потерял, слишком поздно.'},
+  {id:'geroj', t:'Герой нашего времени', o:'Герой нашего времени', ct:'Герой|нашего|времени', a:'М. Ю. Лермонтов', ao:'М. Ю. Лермонтовъ', sa:'Лермонтовъ', y:1840, g:'Роман', p:224, c:'#2C3B2E', tc:'#E3D2A6', hs:.93,
+   s:'Офицер Печорин скучает на Кавказе и играет чужими судьбами, как картами, — пока игра не возвращается к нему самому.'},
+  {id:'dushi', t:'Мёртвые души', o:'Мертвыя души', ct:'Мертвыя|души', a:'Н. В. Гоголь', ao:'Н. В. Гоголь', sa:'Гоголь', y:1842, g:'Поэма', p:352, c:'#B79A63', tc:'#1A1712', hs:.98,
+   s:'Обходительный господин Чичиков объезжает помещиков и скупает у них крестьян, которые давно умерли, но всё ещё числятся живыми.'},
+  {id:'oblomov', t:'Обломов', o:'Обломовъ', ct:'Обломовъ', a:'И. А. Гончаров', ao:'И. А. Гончаровъ', sa:'Гончаровъ', y:1859, g:'Роман', p:544, c:'#5B4A2E', tc:'#EADCB8', hs:.96,
+   s:'Добрейший барин никак не может встать с дивана — ни ради дела, ни ради друга, ни даже ради любви.'},
+  {id:'otcy', t:'Отцы и дети', o:'Отцы и дѣти', ct:'Отцы|и дѣти', a:'И. С. Тургенев', ao:'И. С. Тургеневъ', sa:'Тургеневъ', y:1862, g:'Роман', p:288, c:'#8C3A1F', tc:'#F0E2C2', hs:.91,
+   s:'Молодой нигилист Базаров приезжает на лето в дворянскую усадьбу и отрицает всё на свете — пока не встречает то, что отрицать нельзя.'},
+  {id:'prestuplenie', t:'Преступление и наказание', o:'Преступленіе и наказаніе', ct:'Преступленіе|и наказаніе', a:'Ф. М. Достоевский', ao:'Ѳ. М. Достоевскій', sa:'Достоевскій', y:1866, g:'Роман', p:672, c:'#151515', tc:'#D9C38F', hs:1,
+   s:'Нищий петербургский студент решает проверить, тварь ли он дрожащая или право имеет, — и платит за ответ всем, что у него есть.'},
+  {id:'vojna', t:'Война и мир', o:'Война и миръ', ct:'Война|и миръ', a:'Л. Н. Толстой', ao:'Л. Н. Толстой', sa:'Толстой', y:1869, g:'Роман-эпопея', p:1300, c:'#22356E', tc:'#E6D3A3', hs:.99,
+   s:'Несколько семей проходят через войну с Наполеоном — от петербургских балов до горящей Москвы и Бородинского поля.'},
+  {id:'anna', t:'Анна Каренина', o:'Анна Каренина', ct:'Анна|Каренина', a:'Л. Н. Толстой', ao:'Л. Н. Толстой', sa:'Толстой', y:1878, g:'Роман', p:864, c:'#7A1E2A', tc:'#EBD9B5', hs:.94,
+   s:'Блестящая петербургская дама оставляет мужа ради любви, и свет, легко простивший бы ей обман, не прощает ей честности.'},
+  {id:'karamazovy', t:'Братья Карамазовы', o:'Братья Карамазовы', ct:'Братья|Карамазовы', a:'Ф. М. Достоевский', ao:'Ѳ. М. Достоевскій', sa:'Достоевскій', y:1880, g:'Роман', p:992, c:'#3A2B22', tc:'#DCC48C', hs:.97,
+   s:'Три брата и их отец, сладострастник и шут, — и убийство, в котором виноват каждый, хотя руку поднял один.'},
+  {id:'sad', t:'Вишнёвый сад', o:'Вишневый садъ', ct:'Вишневый|садъ', a:'А. П. Чехов', ao:'А. П. Чеховъ', sa:'Чеховъ', y:1904, g:'Комедия', p:96, c:'#D8CBB0', tc:'#7A1E2A', hs:.89,
+   s:'Разорившаяся помещица возвращается в имение, которое вот-вот уйдёт с молотка вместе с лучшим в губернии вишнёвым садом.'},
+  {id:'master', t:'Мастер и Маргарита', o:'Мастеръ и Маргарита', ct:'Мастеръ|и Маргарита', a:'М. А. Булгаков', ao:'М. А. Булгаковъ', sa:'Булгаковъ', y:1967, g:'Роман', p:480, c:'#1F3FB0', tc:'#EDE3C8', hs:.95,
+   s:'В Москву тридцатых годов приезжает профессор чёрной магии со свитой — и город узнаёт о себе много нового.'},
+];
+const EXTRA = {
+  gore:['Г82','Счастливые часов не наблюдают.'], onegin:['П91','Мы все учились понемногу, чему-нибудь и как-нибудь.'],
+  geroj:['Л49','Я люблю врагов, хотя не по-христиански.'], dushi:['Г58','И какой же русский не любит быстрой езды?'],
+  oblomov:['Г65','Где же тут человек? На что он раздробляется и рассыпается?'], otcy:['Т87','Природа не храм, а мастерская, и человек в ней работник.'],
+  prestuplenie:['Д70','Тварь ли я дрожащая или право имею?'], vojna:['Т53','Нет величия там, где нет простоты, добра и правды.'],
+  anna:['Т53','Все счастливые семьи похожи друг на друга, каждая несчастливая семья несчастлива по-своему.'],
+  karamazovy:['Д70','Полюбить жизнь больше, чем смысл её.'], sad:['Ч56','Вся Россия наш сад.'], master:['Б90','Рукописи не горят.'],
+};
+const MON = ['ЯНВ','ФЕВ','МАР','АПР','МАЙ','ИЮН','ИЮЛ','АВГ','СЕН','ОКТ','НОЯ','ДЕК'];
+BOOKS.forEach((b, i) => {
+  b.worn = b.id === 'dushi' || b.id === 'oblomov';
+  [b.cm, b.q] = EXTRA[b.id]; b.inv = String(4117 + i * 389).padStart(6, '0');
+  let seed = i * 7919 + 13; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  b.loans = Array.from({ length: 2 + (i % 3) }, (_, k) => { const y = 1958 + k * 9 + Math.floor(rnd() * 8);
+    return `${String(1 + Math.floor(rnd() * 28)).padStart(2, '0')} ${MON[Math.floor(rnd() * 12)]} ${y}`; });
+});
+const N = BOOKS.length, COPIES = 3, TOTAL = N * COPIES;
+const IMG = b => `img/c-${b.id}.webp`;
+const era = y => y < 1850 ? 1 : y < 1870 ? 2 : y < 1900 ? 3 : 4;
+const TAB_FIRST = [0, 0, 4, 8, 10];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EASE = 'cubic-bezier(.2,.8,.2,1)';
+const sub = b => b.o === b.t ? b.a : `${b.a} / <span class="old">${b.o}</span>`;
+const roman = n => ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][n];
+
+BOOKS.forEach(b => { const i = new Image(); i.src = IMG(b); });
+{ const i = new Image(); i.src = 'img/cloth.webp'; }
+
+// ---------- build shelf ----------
+const $ = s => document.querySelector(s);
+const stage = $('.stage'), shelf = $('.shelf');
+const tapes = [];
+for (let c = 0; c < COPIES; c++) BOOKS.forEach((b, i) => {
+  const v = c * N + i;
+  const el = document.createElement('div');
+  el.className = 'tape';
+  el.style.setProperty('--c', b.c); el.style.setProperty('--t', b.tc);
+  el.innerHTML =
+    `<div class="sp${b.worn ? ' worn' : ''}">${b.worn ? '<i class="wear"></i>' : ''}<i class="band"></i><div class="med" style="background-image:url(${IMG(b)})"></div>
+      <div class="st"><span>${b.t}</span></div><div class="lab" style="--lr:${((i * 37) % 7 - 3) * .6}deg">Р1<br>${b.cm}</div><div class="sa">${b.sa}</div><div class="sn">${roman(i)}</div><i class="band"></i></div>
+     <div class="cv" style="background-image:url(${IMG(b)})"><div class="ci">
+      <div class="ca">${b.ao}</div><div class="ct">${b.ct.split('|').join('<br>')}</div><div class="cr"></div>
+      <div class="cf"><i>Библіотека русской классики</i><b>Томъ ${roman(i)}</b></div></div></div>`;
+  stage.appendChild(el);
+  const t = { el, v, i, sp: el.querySelector('.sp'), cv: el.querySelector('.cv'), lift: 0, liftT: 0, vis: true };
+  el.addEventListener('pointerenter', () => { hover = v; });
+  el.addEventListener('pointerleave', () => { if (hover === v) hover = -1; });
+  el.addEventListener('click', e => onTapeClick(t, e));
+  tapes.push(t);
+});
+
+// ---------- shelf board ----------
+const board = document.createElement('div'); board.className = 'board'; stage.prepend(board);
+
+// ---------- geometry ----------
+let W, Hh, H, ws, d, gap, cyShelf;
+const probe = document.createElement('div');
+probe.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:var(--H)';
+document.body.appendChild(probe);
+function fit(el, test) { // shrink font until it fits
+  el.style.fontSize = '';
+  let fs = parseFloat(getComputedStyle(el).fontSize), n = 0;
+  while (test() && n++ < 24) { fs *= .95; el.style.fontSize = fs + 'px'; }
+}
+function layout() {
+  W = innerWidth; Hh = innerHeight;
+  H = probe.getBoundingClientRect().height;
+  ws = H * 0.155; d = H / 1.5; gap = H * 0.022;
+  stage.style.setProperty('--ws', ws + 'px'); stage.style.setProperty('--d', d + 'px');
+  BOOKS.forEach(b => { b.w = H * (.072 + .145 * Math.sqrt(b.p / 1300)); });
+  tapes.forEach(t => { const b = BOOKS[t.i];
+    t.el.style.setProperty('--hh', H * b.hs + 'px'); t.el.style.setProperty('--ws', b.w + 'px'); t.el.style.setProperty('--wf', Math.min(b.w, ws) + 'px'); });
+  const r = shelf.getBoundingClientRect(); cyShelf = r.top + r.height / 2;
+  tapes.forEach(t => {
+    const sp = t.sp.querySelector('.st'), s = sp.firstChild;
+    fit(s, () => s.getBoundingClientRect().height > sp.clientHeight - 4);
+    const sa = t.sp.querySelector('.sa');
+    fit(sa, () => sa.scrollWidth > t.sp.clientWidth - 4);
+    const ct = t.cv.querySelector('.ct');
+    fit(ct, () => ct.scrollWidth > ct.clientWidth + 1);
+  });
+  updateTabs();
+}
+
+// ---------- state ----------
+let s = 6 + N, T = s, hover = -1, active = -1, mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my;
+let tiltX = 0, tiltY = 0, onCover = false, isOpen = false, dragging = false, last = performance.now();
+const cur = $('.cur'), play = $('.play');
+const smooth = x => x * x * (3 - 2 * x);
+const B = r => Math.abs(r) < 1 ? (r + Math.sin(Math.PI * r) / Math.PI) / 2 : Math.sign(r) * .5;
+const F = r => r * (ws + gap) + (d - ws + 1.6 * gap) * B(r);
+// positions of books with different thickness: offsets from the book at floor(s), then shift by the fraction
+const OFF = new Map();
+function offsets() {
+  const c = Math.floor(s), f = s - c, w = j => BOOKS[mod(c + j, N)].w;
+  OFF.clear(); OFF.set(0, 0);
+  for (let j = 1; j <= TOTAL / 2 + 1; j++) OFF.set(j, OFF.get(j - 1) + (w(j - 1) + w(j)) / 2 + gap);
+  for (let j = -1; j >= -TOTAL / 2 - 1; j--) OFF.set(j, OFF.get(j + 1) - (w(j + 1) + w(j)) / 2 - gap);
+  const wl = w(0) + (w(1) - w(0)) * f;
+  return { f, pc: OFF.get(1) * f, ext: d - wl + 1.6 * gap };
+}
+const rel = v => { let r = ((v - s) % TOTAL + TOTAL) % TOTAL; if (r > TOTAL / 2) r -= TOTAL; return r; };
+const mod = (a, n) => ((a % n) + n) % n;
+
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const k = RM ? 1e3 : dragging ? 18 : 5.2;
+  s += (T - s) * (1 - Math.exp(-k * dt));
+  if (Math.abs(T - s) < 1e-4) s = T;
+  if (Math.abs(s) > TOTAL * 4) { const sh = Math.trunc(s / TOTAL) * TOTAL; s -= sh; T -= sh; }
+
+  const a = mod(Math.round(s), N);
+  if (a !== active) { const dir = Math.sign(T - s) || 1; setActive(a, active < 0 ? 0 : dir); }
+
+  // cover hit test
+  const settled = Math.abs(T - s) < .3;
+  onCover = !isOpen && settled && Math.abs(mx - W / 2) < .55 * d && Math.abs(my - cyShelf) < .55 * H;
+  let tyT, txT;
+  if (onCover) { tyT = (mx - W / 2) / (.55 * d) * 9; txT = -(my - cyShelf) / (H / 2) * 6; }
+  else { tyT = (mx - W / 2) / W * 5; txT = 0; }
+  const te = 1 - Math.exp(-7 * dt);
+  tiltY += (tyT - tiltY) * te; tiltX += (txT - tiltX) * te;
+
+  const le = RM ? 1 : 1 - Math.exp(-12 * dt);
+  const po = offsets();
+  for (const t of tapes) {
+    const r = rel(t.v), x = OFF.get(Math.round(r + po.f)) - po.pc + B(r) * po.ext;
+    if (Math.abs(x) > W / 2 + 1.5 * d) { if (t.vis) { t.el.style.visibility = 'hidden'; t.vis = false; } continue; }
+    if (!t.vis) { t.el.style.visibility = ''; t.vis = true; }
+    t.liftT = (hover === t.v && Math.abs(r) > .5 && !isOpen) ? 1 : 0;
+    t.lift += (t.liftT - t.lift) * le;
+    const o = smooth(Math.max(0, 1 - Math.abs(r)));
+    const hh = H * BOOKS[t.i].hs;
+    const y = (H - hh) / 2 - o * .025 * H - t.lift * .045 * H;
+    t.el.style.transform = `translate3d(${x}px,${y}px,${o * .2 * H + Math.sin(Math.PI * o) * .46 * H}px) rotateZ(${-4.5 * o}deg) rotateX(${tiltX * o}deg) rotateY(${-90 * o + tiltY * o}deg)`;
+    t.el.style.zIndex = Math.round(100 - Math.abs(r) * 4);
+    t.sp.style.setProperty('--shade', (o * .55).toFixed(3));
+    t.cv.style.setProperty('--shade', ((1 - o) * .5).toFixed(3));
+    const cvOn = o > .002; if (cvOn !== t.cvOn) { t.cv.style.visibility = cvOn ? '' : 'hidden'; t.cvOn = cvOn; }
+  }
+
+  board.style.width = W + 'px'; board.style.transform = `translate3d(${-W / 2}px,${H / 2}px,${d / 2 + 2}px)`;
+
+  // play ring
+  const ps = isOpen ? 0 : smooth(Math.max(0, 1 - Math.abs(T - s) * 3));
+  play.style.left = (W / 2 - .5 * d - 6) + 'px'; play.style.top = (cyShelf + .36 * H) + 'px';
+  play.style.transform = `scale(${ps})`;
+
+  // cursor
+  const ce = 1 - Math.exp(-16 * dt);
+  cx += (mx - cx) * ce; cy += (my - cy) * ce;
+  cur.style.transform = `translate3d(${cx}px,${cy}px,0)`;
+  const overTape = !isOpen && hover >= 0 && Math.abs(rel(hover)) > .5;
+  const overBtn = !onCover && !overTape && !!(hoverEl && hoverEl.closest('button,a'));
+  cur.classList.toggle('open', onCover && !overBtn);
+  cur.classList.toggle('spine', overTape && !onCover);
+  cur.classList.toggle('btn', overBtn);
+  requestAnimationFrame(frame);
+}
+
+// ---------- caption ----------
+const capT = $('.cap .t').parentNode, capS = $('.cap .s').parentNode, capY = $('.cap .y').parentNode;
+function swap(mask, cls, html, dir) {
+  const n = document.createElement('span'); n.className = cls; n.innerHTML = html;
+  const olds = [...mask.children].filter(x => !x.dataset.leaving);
+  if (RM || !dir) { olds.forEach(x => x.remove()); mask.appendChild(n); return; }
+  // keep first child in flow
+  mask.appendChild(n);
+  n.animate([{ transform: `translateY(${dir * 105}%)` }, { transform: 'translateY(0)' }], { duration: 650, easing: EASE, fill: 'both' });
+  olds.forEach(x => {
+    x.dataset.leaving = 1;
+    const from = getComputedStyle(x).transform;
+    x.getAnimations().forEach(a => a.cancel());
+    x.animate([{ transform: from === 'none' ? 'translateY(0)' : from }, { transform: `translateY(${-dir * 105}%)` }], { duration: 650, easing: EASE, fill: 'both' })
+      .onfinish = () => { x.remove(); };
+  });
+}
+function setActive(a, dir) {
+  active = a; const b = BOOKS[a];
+  swap(capT, 't', b.t, dir);
+  swap(capS, 'lbl s', sub(b), dir);
+  swap(capY, 'y', b.y, dir);
+  updateTabs();
+}
+// ---------- tabs ----------
+const tabs = [...document.querySelectorAll('.tabs button')], ind = $('.tabs .ind');
+function updateTabs() {
+  if (active < 0) return;
+  const e = era(BOOKS[active].y);
+  tabs.forEach((b, i) => b.classList.toggle('on', i === e));
+  const b = tabs[e]; ind.style.width = b.offsetWidth + 'px'; ind.style.transform = `translateX(${b.offsetLeft}px)`;
+}
+function goTo(i) { // shortest way round
+  const cur = mod(Math.round(T), N); let dl = i - cur;
+  if (dl > N / 2) dl -= N; if (dl < -N / 2) dl += N;
+  T = Math.round(T) + dl;
+}
+tabs.forEach((b, i) => b.addEventListener('click', () => goTo(TAB_FIRST[+b.dataset.tab])));
+
+// ---------- inputs ----------
+let hoverEl = null, downX = 0, T0 = 0, pid = null, dragged = false;
+addEventListener('pointermove', e => {
+  mx = e.clientX; my = e.clientY; hoverEl = e.target;
+  if (pid !== null && e.pointerId === pid) {
+    const dx = e.clientX - downX;
+    if (!dragging && Math.abs(dx) > 5) dragging = dragged = true;
+    if (dragging) T = T0 - dx / (ws + gap);
+  }
+});
+shelf.addEventListener('pointerdown', e => { if (isOpen) return; pid = e.pointerId; downX = e.clientX; T0 = T; dragged = false; });
+addEventListener('pointerup', e => {
+  if (e.pointerId !== pid) return; pid = null;
+  if (dragging) { dragging = false; T = Math.round(T); }
+});
+addEventListener('pointercancel', () => { pid = null; if (dragging) { dragging = false; T = Math.round(T); } });
+function onTapeClick(t, e) {
+  if (dragged) { dragged = false; return; }
+  if (isOpen) return;
+  const r = rel(t.v);
+  if (Math.abs(r) < .5) openDetail(); else T = Math.round(T + r);
+}
+shelf.addEventListener('click', e => { if (!e.target.closest('.tape') && onCover && !dragged) openDetail(); dragged = false; });
+const step = k => { T = Math.round(T) + k; };
+$('.arrow.l').onclick = () => step(-1);
+$('.arrow.r').onclick = () => step(1);
+play.onclick = () => openDetail();
+let wheelTimer;
+addEventListener('wheel', e => {
+  if (isOpen) return;
+  e.preventDefault();
+  const dl = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  T += dl / (ws + gap) * .5;
+  clearTimeout(wheelTimer); wheelTimer = setTimeout(() => { T = Math.round(T); }, 160);
+}, { passive: false });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && isOpen) return closeDetail();
+  if (isOpen) return;
+  if (e.key === 'ArrowLeft') step(-1);
+  else if (e.key === 'ArrowRight') step(1);
+  else if (e.key === 'Enter' && (document.activeElement === document.body || !document.activeElement)) openDetail();
+});
+document.querySelectorAll('a[href="#"]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+
+// ---------- detail ----------
+const detail = $('.detail'), blobsG = $('#blobs');
+const BLOBS = [[190,330,0],[430,600,120],[316,120,220],[114,760,300],[506,250,360],[330,860,420],[290,470,180]];
+const circles = BLOBS.map(([x, y]) => { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 0); blobsG.appendChild(c); return c; });
+const lines = [...detail.querySelectorAll('.dcol .m > span')];
+let inkRaf = 0, sheetAnim = null;
+
+function coverRect() {
+  const t = tapes.find(t => Math.abs(rel(t.v)) < .5);
+  return t.cv.getBoundingClientRect();
+}
+function fillPoster(b, i) {
+  $('#pimg').setAttribute('href', IMG(b));
+  const g = $('#ptext'); g.innerHTML = '';
+  const add = (txt, y, size, fill, extra = '') => {
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    t.setAttribute('x', 300); t.setAttribute('y', y); t.setAttribute('font-size', size); t.setAttribute('fill', fill);
+    if (extra) t.setAttribute('letter-spacing', extra); t.textContent = txt; g.appendChild(t); return t;
+  };
+  add(b.ao, 86, 30, '#C8402A', '1.8');
+  const ls = b.ct.split('|');
+  const fs = Math.min(70, 500 / Math.max(...ls.map(l => l.length)) * 1.75);
+  ls.forEach((l, k) => add(l, 86 + 30 + fs * 1.1 + k * fs * 1.02, fs, '#141414'));
+  const ln = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  ln.setAttribute('x', 252); ln.setAttribute('y', 86 + 30 + fs * 1.1 + (ls.length - 1) * fs * 1.02 + 30); ln.setAttribute('width', 96); ln.setAttribute('height', 1.5); ln.setAttribute('fill', '#141414'); g.appendChild(ln);
+  g.querySelectorAll('text').forEach(t => { const w = t.getComputedTextLength(); if (w > 520) t.setAttribute('textLength', 520), t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); });
+}
+function openDetail() {
+  if (isOpen) return;
+  T = Math.round(T); isOpen = true;
+  const i = mod(Math.round(T), N), b = BOOKS[i];
+  detail.querySelector('.d-sub').innerHTML = sub(b);
+  detail.querySelector('.d-title').textContent = b.t;
+  detail.querySelector('.d-meta').textContent = `${b.y} / ${b.g} / ${b.p} стр.`;
+  detail.querySelector('.d-syn').textContent = b.s;
+  detail.querySelector('.d-q').textContent = `«${b.q}»`;
+  const parts = b.a.split(' '), sur = parts.pop();
+  detail.querySelector('.card').innerHTML = `<span class="sh">Р1\n${b.cm}</span><span>${sur}, ${parts.join(' ')}<br>&nbsp;&nbsp;${b.t} : ${b.g.toLowerCase()} / ${b.a}. — ${b.y}. — ${b.p} с. — (Библиотека русской классики ; т. ${roman(i)}).</span><span class="ix">Инв. № ${b.inv}</span>`;
+  const btn = detail.querySelector('.d-btn'); btn.disabled = false;
+  btn.innerHTML = 'Взять на абонемент / <span class="old">взять</span>';
+  const rows = detail.querySelector('.slip .rows');
+  rows.innerHTML = Array.from({ length: 5 }, (_, k) => `<div class="row">${b.loans[k] ? `<span class="dt ink" style="transform:rotate(${(k % 2 ? 1 : -1) * (1 + k)}deg)">${b.loans[k]}</span>` : ''}</div>`).join('');
+  const slip = detail.querySelector('.slip'); slip.getAnimations().forEach(a => a.cancel());
+  slip.animate([{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)' }], { duration: RM ? 1 : 800, delay: RM ? 0 : 1500, easing: EASE, fill: 'both' });
+  circles.forEach(c => c.setAttribute('r', 0));
+  const r = coverRect();
+  detail.style.visibility = 'visible';
+  fillPoster(b, i);
+  detail.style.transformOrigin = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
+  detail.getAnimations().forEach(a => a.cancel());
+  lines.forEach(l => l.getAnimations().forEach(a => a.cancel()));
+  const ins = `inset(${r.top}px ${W - r.right}px ${Hh - r.bottom}px ${r.left}px round 3px)`;
+  sheetAnim = detail.animate([{ clipPath: ins, transform: 'rotate(-4.5deg)' }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', transform: 'rotate(0deg)' }],
+    { duration: RM ? 1 : 1050, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'both' });
+  lines.forEach((l, k) => l.animate([{ transform: 'translateY(110%)' }, { transform: 'translateY(0)' }],
+    { duration: RM ? 1 : 900, delay: RM ? 0 : 620 + k * 75, easing: EASE, fill: 'both' }));
+  cancelAnimationFrame(inkRaf);
+  const t0 = performance.now() + (RM ? -5000 : 520);
+  const ink = now => {
+    const el = now - t0;
+    BLOBS.forEach(([, , dl], k) => { const p = Math.min(1, Math.max(0, (el - dl) / 1250)); circles[k].setAttribute('r', 720 * (1 - Math.pow(1 - p, 3))); });
+    if (el < 2400) inkRaf = requestAnimationFrame(ink);
+  };
+  inkRaf = requestAnimationFrame(ink);
+  detail.querySelector('.close').focus({ preventScroll: true });
+}
+function closeDetail() {
+  if (!isOpen) return;
+  const r = coverRect();
+  detail.style.transformOrigin = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
+  const ins = `inset(${r.top}px ${W - r.right}px ${Hh - r.bottom}px ${r.left}px round 3px)`;
+  detail.getAnimations().forEach(a => a.cancel());
+  const a = detail.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)', transform: 'rotate(0deg)' }, { clipPath: ins, transform: 'rotate(-4.5deg)' }],
+    { duration: RM ? 1 : 850, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'both' });
+  a.onfinish = () => {
+    detail.style.visibility = 'hidden'; detail.getAnimations().forEach(x => x.cancel());
+    lines.forEach(l => l.getAnimations().forEach(x => x.cancel())); isOpen = false; document.activeElement.blur();
+  };
+}
+$('.detail .close').onclick = closeDetail;
+$('.d-btn').onclick = e => {
+  const btn = e.currentTarget; if (btn.disabled) return; btn.disabled = true;
+  const due = new Date(Date.now() + 14 * 864e5);
+  const txt = `${String(due.getDate()).padStart(2, '0')} ${MON[due.getMonth()]} ${due.getFullYear()}`;
+  const row = [...detail.querySelectorAll('.slip .row')].find(r => !r.children.length);
+  if (row) { const st = document.createElement('span'); st.className = 'dt ink'; st.textContent = txt; row.appendChild(st);
+    st.animate([{ transform: 'scale(2.4) rotate(-16deg)' }, { transform: 'scale(.94) rotate(-3deg)', offset: .7 }, { transform: 'scale(1) rotate(-4deg)' }],
+      { duration: RM ? 1 : 420, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'both' }); }
+  btn.innerHTML = `Выдано до ${txt.toLowerCase()} / <span class="old">выдано</span>`;
+};
+
+// ---------- go ----------
+addEventListener('resize', layout);
+layout();
+document.fonts.ready.then(layout);
+requestAnimationFrame(t => { last = t; frame(t); });
+</script>
+</body>
+</html>
