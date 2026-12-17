@@ -105,7 +105,7 @@ const page = (title, body, desc = '', cls = '') => `<!doctype html>
 <header class="top">
   <div class="top-in">
     <a class="brand" href="/"><picture><source srcset="/logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="/logo.svg" alt=""></picture>${SITE}</a>
-    <nav><a href="/#projects">Проекты</a><a href="/#how">Как это работает</a></nav>
+    <nav><a href="/#projects">Проекты</a><a href="/m/">Материалы</a><a href="/#how">Как это работает</a></nav>
   </div>
 </header>
 ${body}
@@ -248,6 +248,59 @@ writeFileSync(join(dist, 'index.html'), page(`${SITE} — промты и исх
     <div class="features">${projects.map(feature).join('')}</div>
   </section>
 </main>`, 'Промты и исходники проектов, сделанных с Claude', 'is-home'))
+
+// Материалы — подборки полезных сервисов: content/materials/<slug>/meta.json (title, subtitle, date, poster, items[{name,url,tag,shot,about}])
+const host = (u) => new URL(u).hostname.replace(/^www\./, '')
+const sets = readdirSync(join(root, 'content/materials')).map((slug) => {
+  const dir = join(root, 'content/materials', slug)
+  return { slug, dir, ...JSON.parse(readFileSync(join(dir, 'meta.json'), 'utf8')) }
+}).sort((a, b) => b.date.localeCompare(a.date))
+
+for (const s of sets) {
+  const out = join(dist, 'm', s.slug)
+  mkdirSync(out, { recursive: true })
+  for (const f of readdirSync(s.dir)) if (f !== 'meta.json') cpSync(join(s.dir, f), join(out, f))
+  const items = s.items.map((it, j) => `
+    <a class="tool" href="${esc(it.url)}" target="_blank" rel="noopener">
+      <div class="tool-shot"><img src="${esc(it.shot)}" alt="${esc(it.name)}" loading="${j < 2 ? 'eager' : 'lazy'}"></div>
+      <div class="tool-text">
+        <div class="tool-head"><span class="tool-n">${num(j)}</span><span class="tool-tag">${esc(it.tag)}</span></div>
+        <h3 class="t-d3">${esc(it.name)}</h3>
+        <p>${esc(it.about)}</p>
+        <span class="tool-link">${esc(host(it.url))} ↗</span>
+      </div>
+    </a>`).join('')
+  writeFileSync(join(out, 'index.html'), page(`${s.title} — ${SITE}`, `
+<main class="wrap">
+  <section class="hero hero-m">
+    <div class="eyebrow"><i></i><a href="/m/">Материалы</a> · ${ruDate(s.date)} · ${plural(s.items.length, 'сервис', 'сервиса', 'сервисов')}</div>
+    <h1 class="t-d1">${esc(s.title)}</h1>
+    <p class="lead">${esc(s.subtitle)}</p>
+  </section>
+  <section class="tools">${items}</section>
+</main>`, s.subtitle, 'is-home'))
+}
+
+const setCards = sets.map((s, k) => `
+  <a class="feature${k % 2 ? ' flip' : ''}" href="/m/${s.slug}/">
+    <div class="feature-media"><img src="/m/${s.slug}/${esc(s.poster)}" alt=""></div>
+    <div class="feature-text">
+      <div class="eyebrow">${ruDate(s.date)} · ${plural(s.items.length, 'сервис', 'сервиса', 'сервисов')}</div>
+      <h3 class="t-d2">${esc(s.title)}</h3>
+      <p class="feature-sub">${esc(s.subtitle)}</p>
+      <div class="feature-foot"><div class="tags">${s.items.map((it) => `<span>${esc(it.tag)}</span>`).join('')}</div><span class="more">Смотреть подборку →</span></div>
+    </div>
+  </a>`).join('')
+mkdirSync(join(dist, 'm'), { recursive: true })
+writeFileSync(join(dist, 'm', 'index.html'), page(`Материалы — ${SITE}`, `
+<main class="wrap">
+  <section class="hero hero-m">
+    <div class="eyebrow"><i></i>Материалы</div>
+    <h1 class="t-d1">Полезное <br><em>из роликов</em></h1>
+    <p class="lead">Сервисы и ссылки, о которых я рассказываю в рилсах, — собраны в одном месте с коротким описанием.</p>
+  </section>
+  <section class="projects"><div class="features">${setCards}</div></section>
+</main>`, 'Сервисы и ссылки из роликов', 'is-home'))
 
 // Корневые ссылки сайта (/style.css, /p/…, url(/fonts/…)) переводим в подпапку BASE. Само демо уже собрано с нужным base.
 if (BASE !== '/') {

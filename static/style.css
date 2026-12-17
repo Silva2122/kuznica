@@ -129,6 +129,7 @@ body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-in
 .more { font-size: var(--fs-small); color: var(--accent); white-space: nowrap; transition: transform .3s var(--ease); }
 .feature:hover .more { transform: translateX(4px); }
 
+.feature-foot .tags { flex: 1 1 auto; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--fs-meta); line-height: var(--lh-meta); }
 .tags span { padding: 4px 10px; border: 1px solid var(--line); color: var(--text-2); }
 
@@ -207,6 +208,24 @@ body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-in
 .shots { margin-top: 120px; }
 .shots figure { margin: 0 0 20px; overflow: hidden; background: var(--bg-soft); }
 
+/* Материалы: подборка сервисов — крупный кадр сайта и описание рядом */
+.hero-m { padding-bottom: 80px; }
+.hero-m .eyebrow a:hover { color: var(--text); }
+.tools { display: grid; gap: 28px; padding-bottom: 140px; }
+.tool { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); border: 1px solid var(--line); background: var(--bg-card); transition: border-color .4s var(--ease); }
+.tool:hover { border-color: var(--line-strong); }
+.tool-shot { overflow: hidden; background: var(--bg-soft); aspect-ratio: 16 / 10; border-right: 1px solid var(--line); }
+.tool-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 1.2s var(--ease); }
+.tool:hover .tool-shot img { transform: scale(1.04); }
+.tool-text { display: flex; flex-direction: column; padding: 40px 44px 36px; }
+.tool-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--fs-meta); }
+.tool-n { color: var(--accent); }
+.tool-tag { padding: 4px 10px; border: 1px solid var(--line); color: var(--text-2); }
+.tool h3 { margin-top: 26px; font-size: var(--fs-d2); line-height: var(--lh-d2); }
+.tool p { color: var(--text-2); margin: 18px 0 0; font: var(--fs-read)/var(--lh-read) var(--display); }
+.tool-link { margin-top: auto; padding-top: 28px; font-size: var(--fs-small); color: var(--accent); transition: transform .3s var(--ease); }
+.tool:hover .tool-link { transform: translateX(4px); }
+
 /* Подвал */
 .foot { border-top: 1px solid var(--line); position: relative; z-index: 1; }
 .foot-in { display: grid; grid-template-columns: 1fr auto; gap: 8px 40px; padding-top: 64px; padding-bottom: 56px; }
@@ -225,6 +244,9 @@ body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-in
   .feature-media { min-height: 0; aspect-ratio: 16 / 10; }
   .feature-text { padding: 32px 28px 30px; }
   .cols { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .tool { grid-template-columns: minmax(0, 1fr); }
+  .tool-shot { border-right: 0; border-bottom: 1px solid var(--line); }
+  .tool-text { padding: 28px 24px 26px; }
 }
 @media (max-width: 720px) {
   :root { --fs-d1: clamp(40px, 14vw, 56px); --fs-d3: 24px; --fs-read: 19px; --fs-lead: 18px; }
