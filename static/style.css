@@ -252,6 +252,7 @@ body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-in
   :root { --fs-d1: clamp(40px, 14vw, 56px); --fs-d3: 24px; --fs-read: 19px; --fs-lead: 18px; }
   .wrap, .top-in, .foot-in, .cover-text { padding-left: 20px; padding-right: 20px; }
   .top nav a:last-child { display: none; }
+  .top nav { position: relative; top: 3px; } /* опускаем пункты на линию подписи «Кузница» — у Forum базовая линия ниже */
   .hero { padding: 64px 0 64px; }
   .hero h1 br { display: none; }
   .how { grid-template-columns: 1fr; margin-bottom: 80px; }
